@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String?        @unique
+  phone         String         @unique
+  password_hash String
+  status        String         @default("ACTIVE")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  businesses    Business[]     @relation("OwnerBusinesses")
+  businessUsers BusinessUser[]
+
+  @@map("users")
+}
+
+model Business {
+  id        String   @id @default(uuid())
+  name      String
+  ownerId   String   @map("owner_id")
+  phone     String?
+  address   String?
+  gstin     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  owner         User           @relation("OwnerBusinesses", fields: [ownerId], references: [id])
+  businessUsers BusinessUser[]
+  suppliers     Supplier[]
+  categories    Category[]
+  products      Product[]
+  purchaseBills PurchaseBill[]
+  scanImports   ScanImport[]
+
+  @@map("businesses")
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  STAFF
+}
+
+model BusinessUser {
+  id         String   @id @default(uuid())
+  businessId String   @map("business_id")
+  userId     String   @map("user_id")
+  role       Role     @default(STAFF)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, userId])
+  @@map("business_users")
+}
+
+model Supplier {
+  id           String   @id @default(uuid())
+  businessId   String   @map("business_id")
+  name         String
+  phone        String?
+  email        String?
+  gstin        String?
+  address      String?
+  city         String?
+  state        String?
+  paymentTerms String?  @map("payment_terms")
+  notes        String?
+  status       String   @default("ACTIVE")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  business      Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  purchaseBills PurchaseBill[]
+
+  @@map("suppliers")
+}
+
+model Category {
+  id         String   @id @default(uuid())
+  businessId String   @map("business_id")
+  name       String
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  businessId  String   @map("business_id")
+  name        String
+  sku         String?
+  barcode     String?
+  brand       String?
+  categoryId  String?  @map("category_id")
+  unit        String?
+  packSize    String?  @map("pack_size")
+  gstRate     Float?   @map("gst_rate")
+  description String?
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  business      Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  category      Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  purchaseItems PurchaseBillItem[]
+
+  @@map("products")
+}
+
+enum BillStatus {
+  DRAFT
+  CONFIRMED
+  CANCELLED
+}
+
+model PurchaseBill {
+  id            String     @id @default(uuid())
+  businessId    String     @map("business_id")
+  supplierId    String     @map("supplier_id")
+  invoiceNumber String?    @map("invoice_number")
+  invoiceDate   DateTime   @map("invoice_date")
+  dueDate       DateTime?  @map("due_date")
+  subtotal      Float      @default(0)
+  discount      Float      @default(0)
+  tax           Float      @default(0)
+  roundOff      Float      @default(0) @map("round_off")
+  totalAmount   Float      @default(0) @map("total_amount")
+  notes         String?
+  status        BillStatus @default(DRAFT)
+  createdBy     String?    @map("created_by")
+  scanImportId  String?    @map("scan_import_id")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  business    Business                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  supplier    Supplier                 @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  scanImport  ScanImport?              @relation(fields: [scanImportId], references: [id], onDelete: SetNull)
+  items       PurchaseBillItem[]
+  attachments PurchaseBillAttachment[]
+
+  @@map("purchase_bills")
+}
+
+model PurchaseBillItem {
+  id              String   @id @default(uuid())
+  purchaseBillId  String   @map("purchase_bill_id")
+  productId       String   @map("product_id")
+  quantity        Float
+  unit            String?
+  unitPrice       Float    @map("unit_price")
+  discountPercent Float?   @map("discount_percent")
+  discountAmount  Float?   @map("discount_amount")
+  taxPercent      Float?   @map("tax_percent")
+  taxAmount       Float?   @map("tax_amount")
+  lineTotal       Float    @map("line_total")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  purchaseBill PurchaseBill @relation(fields: [purchaseBillId], references: [id], onDelete: Cascade)
+  product      Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("purchase_bill_items")
+}
+
+model PurchaseBillAttachment {
+  id             String   @id @default(uuid())
+  purchaseBillId String   @map("purchase_bill_id")
+  fileName       String   @map("file_name")
+  fileUrl        String   @map("file_url")
+  fileType       String?  @map("file_type")
+  fileSize       Int?     @map("file_size")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  purchaseBill PurchaseBill @relation(fields: [purchaseBillId], references: [id], onDelete: Cascade)
+
+  @@map("purchase_bill_attachments")
+}
+
+enum ScanStatus {
+  PROCESSING
+  REVIEW
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+model ScanImport {
+  id             String     @id @default(uuid())
+  businessId     String     @map("business_id")
+  sourceType     String     @map("source_type") // CAMERA, FILE_UPLOAD, MULTI_FILE_UPLOAD
+  fileName       String?    @map("file_name")
+  fileType       String?    @map("file_type")
+  fileSize       Int?       @map("file_size")
+  documentCount  Int        @default(0) @map("document_count")
+  status         ScanStatus @default(PROCESSING)
+  createdBy      String?    @map("created_by")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  business      Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  purchaseBills PurchaseBill[]
+
+  @@map("scan_imports")
+}
