@@ -7,9 +7,10 @@ const JWT_SECRET = process.env.JWT_SECRET || 'fallback_secret';
 exports.register = async (data) => {
   const { name, email, phone, password, businessName, address, gstin } = data;
 
+  const normalizedEmail = email.toLowerCase();
   // Check if user already exists
   const existingUser = await prisma.user.findFirst({
-    where: { OR: [{ email }, { phone }] }
+    where: { OR: [{ email: normalizedEmail }, { phone }] }
   });
 
   if (existingUser) {
@@ -23,7 +24,7 @@ exports.register = async (data) => {
     const user = await tx.user.create({
       data: {
         name,
-        email,
+        email: normalizedEmail,
         phone,
         password_hash: hashedPassword
       }
@@ -51,8 +52,9 @@ exports.register = async (data) => {
 };
 
 exports.login = async (email, password) => {
+  const normalizedEmail = email.toLowerCase();
   const user = await prisma.user.findUnique({
-    where: { email },
+    where: { email: normalizedEmail },
     include: {
       businessUsers: {
         include: { business: true }
