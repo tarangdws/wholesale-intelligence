@@ -1,8 +1,8 @@
 import axios from 'axios';
 
-// Use relative path to take advantage of Vite's proxy (and avoid mixed content over HTTPS)
+// Use environment variable for production, fallback to proxy for local dev
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api',
 });
 
 // Interceptor to add auth token
