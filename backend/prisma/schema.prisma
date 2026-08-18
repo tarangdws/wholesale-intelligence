@@ -24,10 +24,11 @@ model User {
 model Business {
   id        String   @id @default(uuid())
   name      String
-  ownerId   String   @map("owner_id")
   phone     String?
   address   String?
   gstin     String?
+  ownerId   String   @map("owner_id")
+  status    String   @default("ACTIVE")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -99,20 +100,22 @@ model Category {
 }
 
 model Product {
-  id          String   @id @default(uuid())
-  businessId  String   @map("business_id")
-  name        String
-  sku         String?
-  barcode     String?
-  brand       String?
-  categoryId  String?  @map("category_id")
-  unit        String?
-  packSize    String?  @map("pack_size")
-  gstRate     Float?   @map("gst_rate")
-  description String?
-  status      String   @default("ACTIVE")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  id             String   @id @default(uuid())
+  businessId     String   @map("business_id")
+  name           String
+  sku            String?
+  barcode        String?
+  brand          String?
+  categoryId     String?  @map("category_id")
+  unit           String?
+  packSize       String?  @map("pack_size")
+  gstRate        Float?   @map("gst_rate")
+  description    String?
+  status         String   @default("ACTIVE")
+  searchCount    Int      @default(0) @map("search_count")
+  lastSearchedAt DateTime? @map("last_searched_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
 
   business      Business           @relation(fields: [businessId], references: [id], onDelete: Cascade)
   category      Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)

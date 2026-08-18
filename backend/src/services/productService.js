@@ -1,7 +1,7 @@
 const prisma = require('../config/prisma');
 
 exports.getAllProducts = async (businessId, query) => {
-  const { search, page = 1, limit = 20 } = query || {};
+  const { search, page = 1, limit = 20, sortBy = 'latest_added' } = query || {};
   const skip = (page - 1) * limit;
 
   const where = {
@@ -17,13 +17,19 @@ exports.getAllProducts = async (businessId, query) => {
     ];
   }
 
+  let orderBy = { createdAt: 'desc' }; // default: latest added
+  if (sortBy === 'alpha_asc') orderBy = { name: 'asc' };
+  else if (sortBy === 'alpha_desc') orderBy = { name: 'desc' };
+  else if (sortBy === 'latest_searched') orderBy = { lastSearchedAt: { sort: 'desc', nulls: 'last' } };
+  else if (sortBy === 'most_searched') orderBy = { searchCount: 'desc' };
+
   const [products, total] = await Promise.all([
     prisma.product.findMany({
       where,
       include: { category: true },
       skip,
       take: Number(limit),
-      orderBy: { name: 'asc' }
+      orderBy
     }),
     prisma.product.count({ where })
   ]);
@@ -32,6 +38,15 @@ exports.getAllProducts = async (businessId, query) => {
 };
 
 exports.getProductById = async (businessId, id) => {
+  // Update search tracking when product is viewed
+  await prisma.product.updateMany({
+    where: { id, businessId },
+    data: { 
+      searchCount: { increment: 1 },
+      lastSearchedAt: new Date()
+    }
+  });
+
   return prisma.product.findFirst({
     where: { id, businessId },
     include: { category: true }

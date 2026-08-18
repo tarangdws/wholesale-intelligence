@@ -1,16 +1,27 @@
 import axios from 'axios';
 
-// Dynamically use the host IP so mobile phones can connect to the backend
+// Use relative path to take advantage of Vite's proxy (and avoid mixed content over HTTPS)
 const api = axios.create({
-  baseURL: `http://${window.location.hostname}:5000/api`,
+  baseURL: '/api',
 });
 
-// Interceptor to add auth token in the future
+// Interceptor to add auth token
 api.interceptors.request.use((config) => {
-  // const token = localStorage.getItem('token');
-  // if (token) config.headers.Authorization = `Bearer ${token}`;
+  const token = localStorage.getItem('token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
+
+export const authApi = {
+  login: (credentials) => api.post('/auth/login', credentials).then(res => res.data),
+  register: (data) => {
+    if (data instanceof FormData) {
+      return api.post('/auth/register', data, { headers: { 'Content-Type': 'multipart/form-data' } }).then(res => res.data);
+    }
+    return api.post('/auth/register', data).then(res => res.data);
+  },
+  me: () => api.get('/auth/me').then(res => res.data),
+};
 
 export const productApi = {
   getAll: (params) => api.get('/products', { params }).then(res => res.data),
@@ -44,6 +55,17 @@ export const purchaseBillApi = {
     }).then(res => res.data);
   },
   confirmScanImport: (id, documents) => api.post(`/purchase-bills/scan/${id}/confirm`, { documents }).then(res => res.data),
+};
+
+export const settingsApi = {
+  updateProfile: (data) => api.post('/settings/profile', data).then(res => res.data),
+  updateBusiness: (data) => api.post('/settings/business', data, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  }).then(res => res.data),
+};
+
+export const reportsApi = {
+  getOverview: () => api.get('/reports/overview').then(res => res.data),
 };
 
 export const searchApi = {

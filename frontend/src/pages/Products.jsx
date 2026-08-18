@@ -4,7 +4,7 @@ import { Header } from '../components/ui/Header';
 import { Card, CardContent } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
-import { Plus, Search, Package } from 'lucide-react';
+import { Plus, Search, Package, ArrowUpDown } from 'lucide-react';
 import { productApi } from '../services/api';
 
 import toast from 'react-hot-toast';
@@ -13,6 +13,7 @@ export function Products() {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('latest_added');
   const [loading, setLoading] = useState(true);
   
   // Add Product State
@@ -22,7 +23,7 @@ export function Products() {
 
   const fetchProducts = async () => {
     try {
-      const data = await productApi.getAll({ search });
+      const data = await productApi.getAll({ search, sortBy });
       setProducts(data.products);
     } catch (error) {
       console.error('Error fetching products:', error);
@@ -36,7 +37,7 @@ export function Products() {
       fetchProducts();
     }, 300);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, sortBy]);
 
   const handleAddProduct = async () => {
     if (!newProduct.name) {
@@ -72,12 +73,33 @@ export function Products() {
         } 
       />
       <div className="p-4 space-y-4">
-        <Input 
-          icon={Search} 
-          placeholder="Search products..." 
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="flex gap-2 items-center">
+          <div className="flex-1">
+            <Input 
+              icon={Search} 
+              placeholder="Search products..." 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="relative w-14 h-14 flex-shrink-0">
+            <select 
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+              title="Sort products"
+            >
+              <option value="latest_added">Latest Added</option>
+              <option value="latest_searched">Last Searched</option>
+              <option value="most_searched">Most Searched</option>
+              <option value="alpha_asc">Alphabetical (A-Z)</option>
+              <option value="alpha_desc">Alphabetical (Z-A)</option>
+            </select>
+            <div className="absolute inset-0 bg-white rounded-2xl border-2 border-slate-200 flex items-center justify-center text-slate-500 pointer-events-none transition-colors">
+              <ArrowUpDown size={20} className={sortBy !== 'latest_added' ? 'text-accent' : ''} />
+            </div>
+          </div>
+        </div>
         
         {loading ? (
           <p className="text-center text-slate-500 py-10">Loading products...</p>

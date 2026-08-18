@@ -5,7 +5,7 @@ exports.globalSearch = async (req, res, next) => {
     const { q } = req.query;
     const businessId = req.user.businessId;
 
-    if (!q || q.length < 2) {
+    if (!q || q.length < 1) {
       return res.json({ products: [], suppliers: [], bills: [] });
     }
 

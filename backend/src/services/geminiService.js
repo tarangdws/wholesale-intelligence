@@ -40,6 +40,7 @@ const model = genAI.getGenerativeModel({
                   type: SchemaType.OBJECT,
                   properties: {
                     productName: { type: SchemaType.STRING },
+                    category: { type: SchemaType.STRING, nullable: true },
                     sku: { type: SchemaType.STRING, nullable: true },
                     barcode: { type: SchemaType.STRING, nullable: true },
                     quantity: { type: SchemaType.NUMBER },
@@ -97,7 +98,8 @@ CRITICAL RULES:
 9. Never use information from one invoice to fill missing information on another invoice.
 10. Return null when information is unavailable.
 11. The purchase/unit price must represent the actual rate charged to the buyer. If both MRP and purchase rate are present, use the purchase rate for unitPrice.
-12. Return ONLY the structured JSON matching the provided schema.
+12. For each product, predict and assign a suitable wholesale grocery product category (e.g., Spices, Pulses, Rice, Edible Oil, Cleaning Supplies, Personal Care, Dairy, Dry Fruits, Beverages, etc.).
+13. Return ONLY the structured JSON matching the provided schema.
 `;
 
 exports.extractInvoices = async (files) => {
