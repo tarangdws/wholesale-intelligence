@@ -22,7 +22,7 @@ export function Reports() {
     <div>
       <Header title="Business Reports" />
       <div className="p-4 space-y-6 mb-20">
-        
+
         {/* Spend Overview */}
         <Card className="bg-gradient-to-br from-accent to-accent/80 text-white border-none">
           <CardContent className="p-6">

@@ -15,6 +15,7 @@ import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { Settings } from './pages/Settings';
 import { Reports } from './pages/Reports';
+import { NotFound } from './pages/NotFound';
 import { Toaster } from 'react-hot-toast';
 import { WifiOff } from 'lucide-react';
 
@@ -75,6 +76,9 @@ function App() {
           <Route path="/bills/scan" element={<ProtectedRoute><ScanBills /></ProtectedRoute>} />
           <Route path="/bill/:id" element={<ProtectedRoute><BillDetails /></ProtectedRoute>} />
           <Route path="/product/:id" element={<ProtectedRoute><ProductDetails /></ProtectedRoute>} />
+          
+          {/* 404 Catch-All Route */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
