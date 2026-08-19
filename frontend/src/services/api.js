@@ -59,9 +59,8 @@ export const purchaseBillApi = {
 
 export const settingsApi = {
   updateProfile: (data) => api.post('/settings/profile', data).then(res => res.data),
-  updateBusiness: (data) => api.post('/settings/business', data, {
-    headers: { 'Content-Type': 'multipart/form-data' }
-  }).then(res => res.data),
+  updateBusiness: (data) => api.post('/settings/business', data).then(res => res.data),
+  deleteAccount: () => api.delete('/settings/account').then(res => res.data),
 };
 
 export const reportsApi = {

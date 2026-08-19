@@ -30,3 +30,28 @@ exports.updateBusiness = async (req, res, next) => {
     next(error);
   }
 };
+
+exports.deleteAccount = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    
+    // Find businesses owned by the user
+    const userBusinesses = await prisma.business.findMany({
+      where: { ownerId: userId }
+    });
+    
+    await prisma.$transaction(async (tx) => {
+      // Delete all businesses owned by user (will cascade delete related data)
+      for (const business of userBusinesses) {
+        await tx.business.delete({ where: { id: business.id } });
+      }
+      
+      // Delete the user
+      await tx.user.delete({ where: { id: userId } });
+    });
+    
+    res.json({ message: 'Account deleted successfully' });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -7,5 +7,6 @@ router.use(authenticate);
 
 router.post('/profile', settingsController.updateProfile);
 router.post('/business', settingsController.updateBusiness);
+router.delete('/account', settingsController.deleteAccount);
 
 module.exports = router;
