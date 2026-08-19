@@ -19,7 +19,7 @@ export function Login() {
   const handleLogin = async (e) => {
     e.preventDefault();
     if (!email || !password) return toast.error('Please enter both email and password');
-    
+
     setLoading(true);
     try {
       const data = await authApi.login({ email, password });
@@ -37,18 +37,18 @@ export function Login() {
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center px-6">
       <div className="w-full max-w-sm mx-auto text-center mb-8">
         <div className="flex justify-center mb-6">
-          <Logo className="w-20 h-20" />
+          <Logo className="w-16 h-16" />
         </div>
         <h1 className="text-3xl font-bold font-display text-slate-900 mb-2">Welcome Back</h1>
         <p className="text-slate-500">Sign in to manage your wholesale business.</p>
       </div>
-      
+
       <div className="w-full max-w-sm mx-auto">
-        
+
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 block">Email Address</label>
-            <Input 
+            <Input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -57,14 +57,14 @@ export function Login() {
           </div>
           <div>
             <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 block">Password</label>
-            <Input 
+            <Input
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               rightElement={
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="p-1 hover:text-slate-600 transition-colors"
                 >
@@ -73,12 +73,12 @@ export function Login() {
               }
             />
           </div>
-          
+
           <div className="pt-4">
             <Button type="submit" fullWidth loading={loading}>Sign In</Button>
           </div>
         </form>
-        
+
         <p className="text-center text-slate-500 text-sm mt-8">
           Don't have an account? <Link to="/register" className="text-accent font-semibold">Register</Link>
         </p>
